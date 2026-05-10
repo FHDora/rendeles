@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendelési Űrlap - Packeta</title>
+    
+    <!-- Packeta Widget betöltése -->
+    <script src="https://packeta.com"></script>
+
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; 
+            padding: 0;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            background-color: #f9fafb;
+        }
+        
+        #packeta-button { 
+            margin: 20px; 
+            padding: 16px 24px; 
+            background: #e5001a; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 16px;
+            cursor: pointer; 
+            width: 90%; 
+            max-width: 450px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+        }
+
+        #packeta-button:active {
+            transform: scale(0.98);
+        }
+
+        iframe { 
+            width: 100%; 
+            height: 90vh; 
+            border: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- A gomb, amivel a vásárló pontot választ -->
+    <button id="packeta-button" type="button">📦 Átvevőhely kiválasztása</button>
+    
+    <!-- A Tally űrlapod. A FORM_ID-t cseréld le a sajátodra! -->
+    <iframe id="tally-form" src="https://tally.so/embed/rj2lKM"></iframe>
+
+    <script>
+        // --- KONFIGURÁCIÓ ---
+        const apiKey = 'c095c4161ceee39f'; 
+        const tallyIframe = document.getElementById('tally-form');
+        const packetaBtn = document.getElementById('packeta-button');
+
+        // --- MŰKÖDÉS ---
+        packetaBtn.addEventListener('click', () => {
+            Packeta.Widget.pick(apiKey, (point) => {
+                if (point) {
+                    // Adatok formázása (Név, Irányítószám Város, Utca)
+                    const pointData = `${point.name} (${point.zip} ${point.city}, ${point.street})`;
+                    
+                    // Gomb frissítése visszajelzésként
+                    packetaBtn.innerText = "✅ Kiválasztva: " + point.name;
+                    packetaBtn.style.background = "#28a745";
+
+                    // Tally URL frissítése a rejtett mezővel
+                    const currentUrl = new URL(tallyIframe.src);
+                    currentUrl.searchParams.set('packeta_point', pointData);
+                    
+                    // Iframe frissítése - az adat így kerül be a Tally-ba
+                    tallyIframe.src = currentUrl.toString();
+                }
+            }, {
+                language: 'hu',
+                primarySelection: 'pudo' // Csomagpontok megjelenítése
+            });
+        });
+    </script>
+
+</body>
+</html>
